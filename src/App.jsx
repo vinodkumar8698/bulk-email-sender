@@ -105,6 +105,24 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isHelpOpen]);
 
+  const parseApiResponse = async (response) => {
+    const contentType = response.headers.get('content-type') || '';
+
+    if (contentType.includes('application/json')) {
+      return response.json();
+    }
+
+    const text = await response.text();
+    const trimmed = text.trim();
+    const shortText = trimmed.slice(0, 160);
+
+    throw new Error(
+      shortText.startsWith('<')
+        ? 'The server returned an HTML page instead of API JSON. Check that your deployment exposes the /api routes correctly.'
+        : shortText || 'The server returned an unexpected response.'
+    );
+  };
+
   // Handle connection test
   const handleTestConnection = async () => {
     setIsTesting(true);
@@ -121,7 +139,7 @@ export default function App() {
           pass: smtpConfig.pass
         })
       });
-      const data = await response.json();
+      const data = await parseApiResponse(response);
       if (data.success) {
         setTestResult({ success: true, message: data.message });
       } else {
@@ -193,7 +211,7 @@ export default function App() {
         })
       });
 
-      const data = await response.json();
+      const data = await parseApiResponse(response);
 
       // Check status again (user could have stopped/paused while network request was resolving)
       if (statusRef.current !== 'sending') return;

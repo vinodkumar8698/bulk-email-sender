@@ -101,5 +101,5 @@ To package the app for production, build the static React frontend so Express ca
 
 3. The app will be available on:
    ```
-   http://localhost:5000
+   http://localhost:5173
    ```
